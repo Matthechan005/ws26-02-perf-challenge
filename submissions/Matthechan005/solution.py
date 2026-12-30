@@ -160,6 +160,13 @@ def solve(P, M, grid, coords, steps, dt):
     H, W = int(grid.shape[0]), int(grid.shape[1])
 
     prof.mark("start")
+    # Allocate grid/coords device buffers BEFORE attention allocates/frees temporaries
+    # (notably U), so the caching allocator cannot recycle U's block for cur while
+    # attention kernels are still using it on the default stream.
+    cur = torch.empty((H, W), dtype=torch.float64, device=device)
+    coords_t = torch.empty((N, 2), dtype=torch.int64, device=device)
+    start_ready = torch.cuda.Event()
+    start_ready.record()
     P_t = torch.as_tensor(np.ascontiguousarray(P, dtype=np.float64), device=device)
     M_t = torch.as_tensor(np.ascontiguousarray(M, dtype=np.float64), device=device)
     prof.mark("h2d_PM")
@@ -195,13 +202,12 @@ def solve(P, M, grid, coords, steps, dt):
     # Load grid/coords on a second stream; overlaps the attention kernels above.
     grid_np = np.ascontiguousarray(grid, dtype=np.float64)
     coords_np = np.ascontiguousarray(coords, dtype=np.int64)
-    cur = torch.empty((H, W), dtype=torch.float64, device=device)
-    coords_t = torch.empty((N, 2), dtype=torch.int64, device=device)
     grid_cpu_t = torch.from_numpy(grid_np)
     coords_cpu_t = torch.from_numpy(coords_np)
     tstream = _get_transfer_stream()
     grid_ready = torch.cuda.Event()
     with torch.cuda.stream(tstream):
+        tstream.wait_event(start_ready)
         cur.copy_(grid_cpu_t, non_blocking=True)
         coords_t.copy_(coords_cpu_t, non_blocking=True)
         grid_ready.record()

@@ -14,8 +14,10 @@
     clone and index kernels.
   - Stencil uses a custom CUDA temporal-blocked shared-memory kernel (`32x16` tile, 4 steps per
     launch, periodic wrap handled for arbitrary `H`/`W`, including `H=2`/`W=2` and `1x1`).
-  - Grid/coords H2D copies run on a second CUDA stream overlapped with attention; energy/grid D2H
-    outputs use pinned host memory with asynchronous copies and one final synchronization.
+  - Grid/coords H2D copies run on a second CUDA stream overlapped with attention; their device
+    buffers are allocated before attention temporaries and the transfer stream waits on an entry
+    event, preventing caching-allocator reuse races. Energy/grid D2H outputs use pinned host
+    memory with asynchronous copies and one final synchronization.
   - Pure-PyTorch fallback is included for CPU / missing native library.
 - **Public results (`v100_pcie`, `eval.py --suite public --trials 5`):**
   - `smoke`: PASS — max abs `1.65e-07`, max rel `3.23e-08`
