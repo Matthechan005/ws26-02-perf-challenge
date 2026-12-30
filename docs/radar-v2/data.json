@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-30T11:35:15.520375+00:00",
-  "source_generated_at_utc": "2026-12-30T11:35:11.813516+00:00",
+  "generated_at_utc": "2026-12-30T13:19:05.544894+00:00",
+  "source_generated_at_utc": "2026-12-30T13:19:01.801944+00:00",
   "axes": [
     {
       "key": "perf",
@@ -77,14 +77,14 @@
     }
   ],
   "summary_stats": {
-    "total_registered": 38,
-    "total_participants": 39,
+    "total_registered": 39,
+    "total_participants": 40,
     "open_prs": 34,
     "open_prs_all": 34,
     "passing_latest": 31,
     "failed_latest": 3,
     "pending_grading": 0,
-    "active_no_pr": 4,
+    "active_no_pr": 5,
     "unprovisioned": 1,
     "baselines_ms": {
       "cpu_numpy": 44301.5,
